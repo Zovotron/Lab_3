@@ -1,5 +1,6 @@
 #include "app.h"
 #include <stdio.h>
+#include "io.h"
 
 int main(void)
 {
@@ -10,7 +11,8 @@ int main(void)
     printf("Введите последовательность чисел: ");
     fgets(line, 1000, stdin);
     readSequence(&queue, line);
-
+    writeSequenceToFile(&queue, "input.txt");
+    
     while (!isEmpty(&queue))
     {
         printf("%d ", front(&queue));
