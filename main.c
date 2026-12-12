@@ -4,14 +4,19 @@
 int main(void)
 {
     struct Queue queue;
+    char line[1000];
+
     initQueue(&queue);
-    char line[] = "10 20 30 40 50";
+    printf("Введите последовательность чисел: ");
+    fgets(line, 1000, stdin);
     readSequence(&queue, line);
-    while(!isEmpty(&queue))
+
+    while (!isEmpty(&queue))
     {
         printf("%d ", front(&queue));
         pop(&queue);
     }
     freeQueue(&queue);
+
     return 0;
 }
