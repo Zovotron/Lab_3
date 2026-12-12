@@ -1,5 +1,4 @@
 #include "queue.h"
-#include <stddef.h>
 #include <stdlib.h>
 
 void initQueue(struct Queue *queue)

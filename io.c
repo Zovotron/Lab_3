@@ -23,3 +23,16 @@ void writeSequenceToFile(struct Queue *queue, char *filename)
         return;
     }
 }
+
+void printQueue(struct Queue *queue)
+{
+    struct Elem *current = queue->first;
+
+    while (current != NULL)
+    {
+        printf("%d ", current->data);
+        current = current->next;
+    }
+
+    printf("\n");
+}
