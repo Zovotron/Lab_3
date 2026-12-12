@@ -1,16 +1,17 @@
-#include "queue.h"
+#include "app.h"
 #include <stdio.h>
 
 int main(void)
 {
     struct Queue queue;
     initQueue(&queue);
-    push(&queue, 10);
-    push(&queue, 20);
-    push(&queue, 30);
-    printf("%d\n", front(&queue));
-    pop(&queue);
-    printf("%d\n", front(&queue));
+    char line[] = "10 20 30 40 50";
+    readSequence(&queue, line);
+    while(!isEmpty(&queue))
+    {
+        printf("%d ", front(&queue));
+        pop(&queue);
+    }
     freeQueue(&queue);
     return 0;
 }
