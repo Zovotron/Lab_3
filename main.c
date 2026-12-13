@@ -1,3 +1,4 @@
+
 #include "app.h"
 #include "io.h"
 #include <stdio.h>
@@ -7,7 +8,6 @@ int main(int argc, char *argv[])
 {
     struct Queue queue;
     char line[1001];
-    initQueue(&queue);
 
     char *filename = NULL;
     int argumentResult = checkArguments(argc, argv, &filename);
@@ -18,71 +18,105 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    if (argumentResult == 1)
+    int repeat = 0;
+
+    do
     {
-        FILE *file = fopen(filename, "r");
+        initQueue(&queue);
 
-        if (file == NULL)
+        if (argumentResult == 1)
         {
-            printf("Cannot open file\n");
-            freeQueue(&queue);
-            return 1;
-        }
+            FILE *file = fopen(filename, "r");
 
-        if (fgets(line, 1001, file) == NULL)
-        {
-            printf("Cannot read file\n");
+            if (file == NULL)
+            {
+                printf("Cannot open file\n");
+                freeQueue(&queue);
+                return 1;
+            }
+
+            if (fgets(line, 1001, file) == NULL)
+            {
+                printf("Cannot read file\n");
+                fclose(file);
+                freeQueue(&queue);
+                return 1;
+            }
+
             fclose(file);
-            freeQueue(&queue);
-            return 1;
         }
-
-        fclose(file);
-    }
-    else
-    {
-        printf("Enter sequence: ");
-        if (fgets(line, 1001, stdin) == NULL)
+        else
         {
-            printf("Cannot read stdin\n");
+            printf("Enter sequence: ");
+
+            if (fgets(line, 1001, stdin) == NULL)
+            {
+                printf("Cannot read stdin\n");
+                freeQueue(&queue);
+                return 1;
+            }
+        }
+
+        if (!checkLineLength(line))
+        {
+            printf("Input line is too long\n");
             freeQueue(&queue);
             return 1;
         }
-    }
 
-    if (!checkLineLength(line))
-    {
-        printf("Input line is too long\n");
+        int result = readSequence(&queue, line);
+
+        if (result == 0)
+        {
+            printf("Invalid sequence\n");
+            freeQueue(&queue);
+            return 1;
+        }
+
+        if (result == -1)
+        {
+            printf("Memory allocation error\n");
+            freeQueue(&queue);
+            return 1;
+        }
+
+        printf("Original sequence: ");
+        printQueue(&queue);
+        writeSequenceToFile(&queue, "input.txt");
+
+        sortQueue(&queue, 1);
+
+        printf("Sorted sequence: ");
+        printQueue(&queue);
+        writeSequenceToFile(&queue, "sorted.txt");
+
         freeQueue(&queue);
-        return 1;
-    }
 
-    int result = readSequence(&queue, line);
+        if (argumentResult == 0)
+        {
+            char answer[10];
 
-    if (result == 0)
-    {
-        printf("Invalid sequence\n");
-        freeQueue(&queue);
-        return 1;
-    }
+            printf("Repeat? (1 - yes, 0 - no): ");
 
-    if (result == -1)
-    {
-        printf("Memory allocation error\n");
-        freeQueue(&queue);
-        return 1;
-    }
+            if (fgets(answer, 10, stdin) == NULL)
+            {
+                repeat = 0;
+            }
+            else if (answer[0] == '1' && (answer[1] == '\n' || answer[1] == '\0'))
+            {
+                repeat = 1;
+            }
+            else if (answer[0] == '0' && (answer[1] == '\n' || answer[1] == '\0'))
+            {
+                repeat = 0;
+            }
+            else
+            {
+                repeat = 0;
+            }
+        }
 
-    printf("Original sequence: ");
-    printQueue(&queue);
-    writeSequenceToFile(&queue, "input.txt");
+    } while (argumentResult == 0 && repeat == 1);
 
-    sortQueue(&queue, 1);
-
-    printf("Sorted sequence: ");
-    printQueue(&queue);
-    writeSequenceToFile(&queue, "sorted.txt");
-
-    freeQueue(&queue);
     return 0;
 }
