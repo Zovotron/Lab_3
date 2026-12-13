@@ -7,22 +7,6 @@
 #include <limits.h>
 #include <errno.h>
 
-int checkArguments(int argc, char *argv[], char **filename)
-{
-    if (argc == 1)
-    {
-        return 0;
-    }
-
-    if (argc == 3 && strcmp(argv[1], "--file") == 0)
-    {
-        *filename = argv[2];
-        return 1;
-    }
-
-    return -1;
-}
-
 int readSequence(struct Queue *queue, char *line)
 {
     int hasNumbers = 0;
@@ -103,7 +87,32 @@ void sortQueue(struct Queue *queue, int choice)
     }
     else
     {
-        quickSort(queue, 0, length - 1);
+        int *array = malloc(length * sizeof(int));
+
+        if (array == NULL)
+        {
+            return;
+        }
+
+        struct Elem *current = queue->first;
+
+        for (int i = 0; i < length; i++)
+        {
+            array[i] = current->data;
+            current = current->next;
+        }
+
+        quickSort(array, 0, length - 1);
+
+        current = queue->first;
+
+        for (int i = 0; i < length; i++)
+        {
+            current->data = array[i];
+            current = current->next;
+        }
+
+        free(array);
     }
 }
 

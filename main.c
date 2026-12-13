@@ -2,29 +2,31 @@
 #include "io.h"
 #include "queue.h"
 #include <stdio.h>
-#include <stdlib.h>
+#include "benchmark.h"
+#include <string.h>
 
 int main(int argc, char *argv[])
 {
     struct Queue queue;
     char line[1001];
-
     char *filename = NULL;
-    int argumentResult = checkArguments(argc, argv, &filename);
+    int repeat = 0;
 
-    if (argumentResult == -1)
+    if (argc == 3 && strcmp(argv[1], "--file") == 0)
+    {
+        filename = argv[2];
+    }
+    else if (argc != 1)
     {
         printf("Invalid arguments\n");
         return 1;
     }
 
-    int repeat = 0;
-
     do
     {
         initQueue(&queue);
 
-        if (argumentResult == 1)
+        if (filename != NULL)
         {
             FILE *file = fopen(filename, "r");
 
@@ -82,6 +84,7 @@ int main(int argc, char *argv[])
 
         printf("Original sequence: ");
         printQueue(&queue);
+
         if (!writeSequenceToFile(&queue, "input.txt"))
         {
             printf("Error writing original sequence\n");
@@ -89,19 +92,21 @@ int main(int argc, char *argv[])
             return 1;
         }
 
-        sortQueue(&queue, 1);
+        sortQueue(&queue, 2);
 
         printf("Sorted sequence: ");
         printQueue(&queue);
-        if (!writeSequenceToFile(&queue, "input.txt"))
+
+        if (!writeSequenceToFile(&queue, "sorted.txt"))
         {
-            printf("Error writing original sequence\n");
+            printf("Error writing sorted sequence\n");
             freeQueue(&queue);
             return 1;
         }
+
         freeQueue(&queue);
 
-        if (argumentResult == 0)
+        if (filename == NULL)
         {
             char answer[10];
 
@@ -111,21 +116,16 @@ int main(int argc, char *argv[])
             {
                 repeat = 0;
             }
-            else if (answer[0] == '1' && (answer[1] == '\n' || answer[1] == '\0'))
+            else if (answer[0] == '1' && answer[1] == '\n')
             {
                 repeat = 1;
-            }
-            else if (answer[0] == '0' && (answer[1] == '\n' || answer[1] == '\0'))
-            {
-                repeat = 0;
             }
             else
             {
                 repeat = 0;
             }
         }
-
-    } while (argumentResult == 0 && repeat == 1);
+    } while (repeat == 1);
 
     return 0;
 }

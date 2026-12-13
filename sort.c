@@ -1,5 +1,4 @@
 #include "sort.h"
-#include "app.h"
 #include "queue.h"
 
 void selectionSort(struct Queue *queue)
@@ -29,38 +28,29 @@ void selectionSort(struct Queue *queue)
     }
 }
 
-void quickSort(struct Queue *queue, int left, int right)
+void quickSort(int array[], int left, int right)
 {
     int i = left;
     int j = right;
-
-    if (left >= right)
-    {
-        return;
-    }
-
-    int middle = (left + right) / 2;
-    int pivot = getNodeAt(queue, middle)->data;
+    int pivot = array[left + (right - left) / 2];
 
     while (i <= j)
     {
-        while (getNodeAt(queue, i)->data < pivot)
+        while (array[i] < pivot)
         {
             i++;
         }
-        while (getNodeAt(queue, j)->data > pivot)
+
+        while (array[j] > pivot)
         {
             j--;
         }
 
         if (i <= j)
         {
-            struct Elem *leftNode = getNodeAt(queue, i);
-            struct Elem *rightNode = getNodeAt(queue, j);
-
-            int temp = leftNode->data;
-            leftNode->data = rightNode->data;
-            rightNode->data = temp;
+            int temp = array[i];
+            array[i] = array[j];
+            array[j] = temp;
 
             i++;
             j--;
@@ -69,36 +59,11 @@ void quickSort(struct Queue *queue, int left, int right)
 
     if (left < j)
     {
-        quickSort(queue, left, j);
+        quickSort(array, left, j);
     }
 
     if (i < right)
     {
-        quickSort(queue, i, right);
+        quickSort(array, i, right);
     }
-}
-
-struct Elem *getNodeAt(struct Queue *queue, int index)
-{
-    struct Elem *current = queue->first;
-    int i = 0;
-    int lentgh = countQueue(queue);
-
-    if (index < 0 || index >= lentgh)
-    {
-        return NULL;
-    }
-
-    while (current != NULL)
-    {
-        if (i == index)
-        {
-            return current;
-        }
-
-        i++;
-        current = current->next;
-    }
-
-    return NULL;
 }
