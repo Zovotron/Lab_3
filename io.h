@@ -1,4 +1,4 @@
-#include "queue.h"
+struct Queue;
 
-void writeSequenceToFile(struct Queue *queue, char *filename);
+int writeSequenceToFile(struct Queue *queue, char *filename);
 void printQueue(struct Queue *queue);

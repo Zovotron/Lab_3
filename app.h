@@ -1,4 +1,4 @@
-#include "queue.h"
+struct Queue;
 
 int readSequence(struct Queue *queue, char *line);
 int countQueue(struct Queue *queue);

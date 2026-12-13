@@ -1,4 +1,5 @@
-#include "queue.h"
+struct Queue;
+struct Elem;
 
 void selectionSort(struct Queue *queue);
 void quickSort(struct Queue *queue, int left, int right);

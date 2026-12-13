@@ -1,3 +1,4 @@
+#include "queue.h"
 #include "app.h"
 #include "sort.h"
 #include <stdlib.h>
@@ -110,9 +111,14 @@ int checkLineLength(char *line)
 {
     int length = 0;
 
-    while (line[length] != '\0')
+    while (line[length] != '\0' && line[length] != '\n')
     {
         length++;
+    }
+
+    if (length > 0 && line[length - 1] == '\r')
+    {
+        length--;
     }
 
     return length <= 999;

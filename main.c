@@ -1,6 +1,6 @@
-
 #include "app.h"
 #include "io.h"
+#include "queue.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -82,14 +82,23 @@ int main(int argc, char *argv[])
 
         printf("Original sequence: ");
         printQueue(&queue);
-        writeSequenceToFile(&queue, "input.txt");
+        if (!writeSequenceToFile(&queue, "input.txt"))
+        {
+            printf("Error writing original sequence\n");
+            freeQueue(&queue);
+            return 1;
+        }
 
         sortQueue(&queue, 1);
 
         printf("Sorted sequence: ");
         printQueue(&queue);
-        writeSequenceToFile(&queue, "sorted.txt");
-
+        if (!writeSequenceToFile(&queue, "input.txt"))
+        {
+            printf("Error writing original sequence\n");
+            freeQueue(&queue);
+            return 1;
+        }
         freeQueue(&queue);
 
         if (argumentResult == 0)

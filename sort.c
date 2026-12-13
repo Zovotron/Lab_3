@@ -1,5 +1,6 @@
 #include "sort.h"
 #include "app.h"
+#include "queue.h"
 
 void selectionSort(struct Queue *queue)
 {

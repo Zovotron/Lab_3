@@ -1,27 +1,34 @@
 #include "io.h"
+#include "queue.h"
 #include <stdio.h>
 
-void writeSequenceToFile(struct Queue *queue, char *filename)
+int writeSequenceToFile(struct Queue *queue, char *filename)
 {
     struct Elem *current = queue->first;
     FILE *file = fopen(filename, "w");
 
     if (file == NULL)
     {
-        printf("Error opening file\n");
-        return;
+        return 0;
     }
 
     while (current != NULL)
     {
-        fprintf(file, "%d ", current->data);
+        if (fprintf(file, "%d ", current->data) < 0)
+        {
+            fclose(file);
+            return 0;
+        }
+
         current = current->next;
     }
+
     if (fclose(file) == EOF)
     {
-        printf("Error closing file\n");
-        return;
+        return 0;
     }
+
+    return 1;
 }
 
 void printQueue(struct Queue *queue)
