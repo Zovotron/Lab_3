@@ -12,16 +12,18 @@ int isEmpty(struct Queue *queue)
     return queue->first == NULL;
 }
 
-void push(struct Queue *queue, int value)
+int push(struct Queue *queue, int value)
 {
     struct Elem *elem = malloc(sizeof(struct Elem));
+
     if (elem == NULL)
     {
-        return;
+        return 0;
     }
 
     elem->data = value;
     elem->next = NULL;
+
     if (queue->first == NULL)
     {
         queue->first = elem;
@@ -32,6 +34,8 @@ void push(struct Queue *queue, int value)
         queue->last->next = elem;
         queue->last = elem;
     }
+
+    return 1;
 }
 
 void pop(struct Queue *queue)

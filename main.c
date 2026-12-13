@@ -1,19 +1,26 @@
 #include "app.h"
 #include "io.h"
-#include "sort.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 int main(int argc, char *argv[])
 {
     struct Queue queue;
-    char line[1000];
+    char line[1001];
     initQueue(&queue);
 
-    if (argc == 3 && strcmp(argv[1], "--file") == 0)
+    char *filename = NULL;
+    int argumentResult = checkArguments(argc, argv, &filename);
+
+    if (argumentResult == -1)
     {
-        FILE *file = fopen(argv[2], "r");
+        printf("Invalid arguments\n");
+        return 1;
+    }
+
+    if (argumentResult == 1)
+    {
+        FILE *file = fopen(filename, "r");
 
         if (file == NULL)
         {
@@ -22,7 +29,7 @@ int main(int argc, char *argv[])
             return 1;
         }
 
-        if (fgets(line, 1000, file) == NULL)
+        if (fgets(line, 1001, file) == NULL)
         {
             printf("Cannot read file\n");
             fclose(file);
@@ -35,38 +42,47 @@ int main(int argc, char *argv[])
     else
     {
         printf("Enter sequence: ");
-        fgets(line, 1000, stdin);
+        if (fgets(line, 1001, stdin) == NULL)
+        {
+            printf("Cannot read stdin\n");
+            freeQueue(&queue);
+            return 1;
+        }
     }
 
-    readSequence(&queue, line);
-    printf("Original sequence: ");
-    printQueue(&queue);
-    writeSequenceToFile(&queue, "input.txt");
-    int length = countQueue(&queue);
-
-    if (length == 0)
+    if (!checkLineLength(line))
     {
-        printf("Sequence is empty\n");
+        printf("Input line is too long\n");
         freeQueue(&queue);
         return 1;
     }
 
-    int choice = 0;
-    if (choice == 1)
+    int result = readSequence(&queue, line);
+
+    if (result == 0)
     {
-        selectionSort(&queue);
-        writeSequenceToFile(&queue, "sorted.txt");
-        printf("Sorted sequence: ");
-        printQueue(&queue);
+        printf("Invalid sequence\n");
+        freeQueue(&queue);
+        return 1;
     }
-    else
+
+    if (result == -1)
     {
-        quickSort(&queue, 0, length - 1);
-        writeSequenceToFile(&queue, "sorted.txt");
-        printf("Sorted sequence: ");
-        printQueue(&queue);
+        printf("Memory allocation error\n");
+        freeQueue(&queue);
+        return 1;
     }
-    
+
+    printf("Original sequence: ");
+    printQueue(&queue);
+    writeSequenceToFile(&queue, "input.txt");
+
+    sortQueue(&queue, 1);
+
+    printf("Sorted sequence: ");
+    printQueue(&queue);
+    writeSequenceToFile(&queue, "sorted.txt");
+
     freeQueue(&queue);
     return 0;
 }
