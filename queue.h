@@ -1,5 +1,3 @@
-#include <stddef.h>
-
 struct Elem
 {
     int data;
@@ -13,8 +11,7 @@ struct Queue
 };
 
 void initQueue(struct Queue *queue);
-int push(struct Queue *queue, int value);
-void pop(struct Queue *queue);
-int front(struct Queue *queue);
 int isEmpty(struct Queue *queue);
+int push(struct Queue *queue, int value);
+int pop(struct Queue *queue, int *value);
 void freeQueue(struct Queue *queue);

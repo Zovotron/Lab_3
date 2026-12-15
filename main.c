@@ -2,15 +2,17 @@
 #include "io.h"
 #include "queue.h"
 #include <stdio.h>
-#include "benchmark.h"
 #include <string.h>
+#include <time.h>
 
 int main(int argc, char *argv[])
 {
     struct Queue queue;
     char line[1001];
+    char choiceLine[10];
     char *filename = NULL;
     int repeat = 0;
+    int choice;
 
     if (argc == 3 && strcmp(argv[1], "--file") == 0)
     {
@@ -33,7 +35,6 @@ int main(int argc, char *argv[])
             if (file == NULL)
             {
                 printf("Cannot open file\n");
-                freeQueue(&queue);
                 return 1;
             }
 
@@ -41,7 +42,6 @@ int main(int argc, char *argv[])
             {
                 printf("Cannot read file\n");
                 fclose(file);
-                freeQueue(&queue);
                 return 1;
             }
 
@@ -53,8 +53,6 @@ int main(int argc, char *argv[])
 
             if (fgets(line, 1001, stdin) == NULL)
             {
-                printf("Cannot read stdin\n");
-                freeQueue(&queue);
                 return 1;
             }
         }
@@ -62,7 +60,6 @@ int main(int argc, char *argv[])
         if (!checkLineLength(line))
         {
             printf("Input line is too long\n");
-            freeQueue(&queue);
             return 1;
         }
 
@@ -82,8 +79,16 @@ int main(int argc, char *argv[])
             return 1;
         }
 
-        printf("Original sequence: ");
-        printQueue(&queue);
+        char *sequence = queueToString(&queue);
+
+        if (sequence == NULL)
+        {
+            freeQueue(&queue);
+            return 1;
+        }
+
+        printf("Original sequence: %s\n", sequence);
+        free(sequence);
 
         if (!writeSequenceToFile(&queue, "input.txt"))
         {
@@ -92,10 +97,41 @@ int main(int argc, char *argv[])
             return 1;
         }
 
-        sortQueue(&queue, 2);
+        printf("\nChoose sorting algorithm:\n");
+        printf("1 - Selection Sort\n");
+        printf("2 - Quick Sort\n");
+        printf("Your choice: ");
 
-        printf("Sorted sequence: ");
+        if (fgets(choiceLine, 10, stdin) == NULL)
+        {
+            freeQueue(&queue);
+            return 1;
+        }
+
+        if ((choiceLine[0] != '1' && choiceLine[0] != '2') ||
+            (choiceLine[1] != '\n' && choiceLine[1] != '\0'))
+        {
+            printf("Invalid choice\n");
+            freeQueue(&queue);
+            return 1;
+        }
+
+        choice = choiceLine[0] - '0';
+
+        clock_t start = clock();
+
+        if (!sortQueue(&queue, choice))
+        {
+            freeQueue(&queue);
+            return 1;
+        }
+
+        clock_t end = clock();
+
+        printf("\nSorted sequence: ");
         printQueue(&queue);
+        printf("Sorting time: %.6f seconds\n",
+               (double)(end - start) / CLOCKS_PER_SEC);
 
         if (!writeSequenceToFile(&queue, "sorted.txt"))
         {
@@ -112,11 +148,8 @@ int main(int argc, char *argv[])
 
             printf("Repeat? (1 - yes, 0 - no): ");
 
-            if (fgets(answer, 10, stdin) == NULL)
-            {
-                repeat = 0;
-            }
-            else if (answer[0] == '1' && answer[1] == '\n')
+            if (fgets(answer, 10, stdin) != NULL &&
+                answer[0] == '1' && answer[1] == '\n')
             {
                 repeat = 1;
             }
@@ -125,6 +158,7 @@ int main(int argc, char *argv[])
                 repeat = 0;
             }
         }
+
     } while (repeat == 1);
 
     return 0;

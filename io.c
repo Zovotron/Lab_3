@@ -1,29 +1,80 @@
 #include "io.h"
 #include "queue.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+char *queueToString(struct Queue *queue)
+{
+    struct Queue temp;
+    int value;
+    int length = 1;
+    int written = 0;
+    char buffer[32];
+
+    initQueue(&temp);
+
+    while (!isEmpty(queue))
+    {
+        pop(queue, &value);
+        push(&temp, value);
+
+        int count = sprintf(buffer, "%d ", value);
+        length += count;
+    }
+
+    char *result = malloc(length);
+
+    if (result == NULL)
+    {
+        while (!isEmpty(&temp))
+        {
+            pop(&temp, &value);
+            push(queue, value);
+        }
+
+        return NULL;
+    }
+
+    result[0] = '\0';
+
+    while (!isEmpty(&temp))
+    {
+        pop(&temp, &value);
+        push(queue, value);
+
+        written += sprintf(result + written, "%d ", value);
+    }
+
+    if (written > 0)
+    {
+        result[written - 1] = '\0';
+    }
+
+    return result;
+}
 
 int writeSequenceToFile(struct Queue *queue, char *filename)
 {
-    struct Elem *current = queue->first;
-    FILE *file = fopen(filename, "w");
+    char *sequence = queueToString(queue);
 
-    if (file == NULL)
+    if (sequence == NULL)
     {
         return 0;
     }
 
-    while (current != NULL)
-    {
-        if (fprintf(file, "%d ", current->data) < 0)
-        {
-            fclose(file);
-            return 0;
-        }
+    FILE *file = fopen(filename, "w");
 
-        current = current->next;
+    if (file == NULL)
+    {
+        free(sequence);
+        return 0;
     }
 
-    if (fclose(file) == EOF)
+    int result = fprintf(file, "%s\n", sequence);
+    free(sequence);
+
+    if (result < 0 || fclose(file) == EOF)
     {
         return 0;
     }
@@ -33,13 +84,14 @@ int writeSequenceToFile(struct Queue *queue, char *filename)
 
 void printQueue(struct Queue *queue)
 {
-    struct Elem *current = queue->first;
+    char *sequence = queueToString(queue);
 
-    while (current != NULL)
+    if (sequence == NULL)
     {
-        printf("%d ", current->data);
-        current = current->next;
+        printf("Memory allocation error\n");
+        return;
     }
 
-    printf("\n");
+    printf("%s\n", sequence);
+    free(sequence);
 }

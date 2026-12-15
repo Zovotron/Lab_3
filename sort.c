@@ -3,67 +3,114 @@
 
 void selectionSort(struct Queue *queue)
 {
-    struct Elem *current = queue->first;
+    struct Queue result;
+    struct Queue temp;
+    int value;
+    int min;
+    int found;
 
-    while (current != NULL)
+    initQueue(&result);
+    initQueue(&temp);
+
+    while (!isEmpty(queue))
     {
-        struct Elem *min = current;
-        struct Elem *next = current->next;
+        pop(queue, &value);
+        push(&temp, value);
+    }
 
-        while (next != NULL)
+    while (!isEmpty(&temp))
+    {
+        pop(&temp, &value);
+        min = value;
+
+        while (!isEmpty(&temp))
         {
-            if (next->data < min->data)
-            {
-                min = next;
-            }
+            pop(&temp, &value);
 
-            next = next->next;
+            if (value < min)
+            {
+                push(&result, min);
+                min = value;
+            }
+            else
+            {
+                push(&result, value);
+            }
         }
 
-        int temp = current->data;
-        current->data = min->data;
-        min->data = temp;
+        push(queue, min);
 
-        current = current->next;
+        while (!isEmpty(&result))
+        {
+            pop(&result, &value);
+            push(&temp, value);
+        }
     }
 }
 
-void quickSort(int array[], int left, int right)
+void quickSort(struct Queue *queue)
 {
-    int i = left;
-    int j = right;
-    int pivot = array[left + (right - left) / 2];
+    struct Queue less;
+    struct Queue equal;
+    struct Queue greater;
+    int pivot;
+    int value;
 
-    while (i <= j)
+    if (isEmpty(queue))
     {
-        while (array[i] < pivot)
+        return;
+    }
+
+    pop(queue, &pivot);
+
+    if (isEmpty(queue))
+    {
+        push(queue, pivot);
+        return;
+    }
+
+    initQueue(&less);
+    initQueue(&equal);
+    initQueue(&greater);
+
+    push(&equal, pivot);
+
+    while (!isEmpty(queue))
+    {
+        pop(queue, &value);
+
+        if (value < pivot)
         {
-            i++;
+            push(&less, value);
         }
-
-        while (array[j] > pivot)
+        else if (value > pivot)
         {
-            j--;
+            push(&greater, value);
         }
-
-        if (i <= j)
+        else
         {
-            int temp = array[i];
-            array[i] = array[j];
-            array[j] = temp;
-
-            i++;
-            j--;
+            push(&equal, value);
         }
     }
 
-    if (left < j)
+    quickSort(&less);
+    quickSort(&greater);
+
+    while (!isEmpty(&less))
     {
-        quickSort(array, left, j);
+        pop(&less, &value);
+        push(queue, value);
     }
 
-    if (i < right)
+    while (!isEmpty(&equal))
     {
-        quickSort(array, i, right);
+        pop(&equal, &value);
+        push(queue, value);
+    }
+
+    while (!isEmpty(&greater))
+    {
+        pop(&greater, &value);
+        push(queue, value);
     }
 }

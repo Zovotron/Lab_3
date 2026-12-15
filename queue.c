@@ -24,54 +24,48 @@ int push(struct Queue *queue, int value)
     elem->data = value;
     elem->next = NULL;
 
-    if (queue->first == NULL)
+    if (isEmpty(queue))
     {
         queue->first = elem;
-        queue->last = elem;
     }
     else
     {
         queue->last->next = elem;
-        queue->last = elem;
     }
+
+    queue->last = elem;
 
     return 1;
 }
 
-void pop(struct Queue *queue)
+int pop(struct Queue *queue, int *value)
 {
     if (isEmpty(queue))
     {
-        return;
+        return 0;
     }
 
     struct Elem *temp = queue->first;
-    queue->first = queue->first->next;
+
+    *value = temp->data;
+    queue->first = temp->next;
+
     free(temp);
 
     if (isEmpty(queue))
     {
         queue->last = NULL;
     }
-}
 
-int front(struct Queue *queue)
-{
-    if (isEmpty(queue))
-    {
-        return -1;
-    }
-
-    return queue->first->data;
+    return 1;
 }
 
 void freeQueue(struct Queue *queue)
 {
+    int value;
+
     while (!isEmpty(queue))
     {
-        struct Elem *temp = queue->first;
-        queue->first = queue->first->next;
-        free(temp);
+        pop(queue, &value);
     }
-    queue->last = NULL;
 }

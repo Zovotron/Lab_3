@@ -1,5 +1,4 @@
-
-.PHONY: all clean sort benchmark
+.PHONY: all clean benchmark
 
 all: program
 
@@ -14,6 +13,3 @@ benchmark_program: benchmark_main.o benchmark.o queue.o sort.o
 
 benchmark: benchmark_program
 	./benchmark.exe
-
-%.o: %.c
-	gcc -c $< -o $@
