@@ -3,10 +3,13 @@
 #include "queue.h"
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
+#include <locale.h>
+#include <stdlib.h>
 
 int main(int argc, char *argv[])
 {
+    setlocale(LC_ALL, ".UTF8");
+
     struct Queue queue;
     char line[1001];
     char choiceLine[10];
@@ -20,7 +23,7 @@ int main(int argc, char *argv[])
     }
     else if (argc != 1)
     {
-        printf("Invalid arguments\n");
+        printf("Неверные аргументы командной строки.\n");
         return 1;
     }
 
@@ -34,13 +37,13 @@ int main(int argc, char *argv[])
 
             if (file == NULL)
             {
-                printf("Cannot open file\n");
+                printf("Не удалось открыть файл.\n");
                 return 1;
             }
 
             if (fgets(line, 1001, file) == NULL)
             {
-                printf("Cannot read file\n");
+                printf("Не удалось прочитать файл.\n");
                 fclose(file);
                 return 1;
             }
@@ -49,7 +52,7 @@ int main(int argc, char *argv[])
         }
         else
         {
-            printf("Enter sequence: ");
+            printf("Введите последовательность чисел: ");
 
             if (fgets(line, 1001, stdin) == NULL)
             {
@@ -59,7 +62,7 @@ int main(int argc, char *argv[])
 
         if (!checkLineLength(line))
         {
-            printf("Input line is too long\n");
+            printf("Введённая строка слишком длинная.\n");
             return 1;
         }
 
@@ -67,14 +70,14 @@ int main(int argc, char *argv[])
 
         if (result == 0)
         {
-            printf("Invalid sequence\n");
+            printf("Некорректная последовательность чисел.\n");
             freeQueue(&queue);
             return 1;
         }
 
         if (result == -1)
         {
-            printf("Memory allocation error\n");
+            printf("Ошибка выделения памяти.\n");
             freeQueue(&queue);
             return 1;
         }
@@ -87,23 +90,24 @@ int main(int argc, char *argv[])
             return 1;
         }
 
-        printf("Original sequence: %s\n", sequence);
+        printf("Исходная последовательность: %s\n", sequence);
         free(sequence);
 
         if (!writeSequenceToFile(&queue, "input.txt"))
         {
-            printf("Error writing original sequence\n");
+            printf("Не удалось записать исходную последовательность в файл.\n");
             freeQueue(&queue);
             return 1;
         }
 
-        printf("\nChoose sorting algorithm:\n");
-        printf("1 - Selection Sort\n");
-        printf("2 - Quick Sort\n");
-        printf("Your choice: ");
+        printf("\nВыберите алгоритм сортировки:\n");
+        printf("1 — Сортировка выбором\n");
+        printf("2 — Быстрая сортировка\n");
+        printf("Ваш выбор: ");
 
         if (fgets(choiceLine, 10, stdin) == NULL)
         {
+            printf("Ошибка ввода.\n");
             freeQueue(&queue);
             return 1;
         }
@@ -111,31 +115,25 @@ int main(int argc, char *argv[])
         if ((choiceLine[0] != '1' && choiceLine[0] != '2') ||
             (choiceLine[1] != '\n' && choiceLine[1] != '\0'))
         {
-            printf("Invalid choice\n");
+            printf("Неверный выбор.\n");
             freeQueue(&queue);
             return 1;
         }
 
         choice = choiceLine[0] - '0';
 
-        clock_t start = clock();
-
         if (!sortQueue(&queue, choice))
         {
+            printf("Ошибка сортировки.\n");
             freeQueue(&queue);
             return 1;
         }
 
-        clock_t end = clock();
-
-        printf("\nSorted sequence: ");
+        printf("\nОтсортированная последовательность: %s\n", sequence);
         printQueue(&queue);
-        printf("Sorting time: %.6f seconds\n",
-               (double)(end - start) / CLOCKS_PER_SEC);
-
         if (!writeSequenceToFile(&queue, "sorted.txt"))
         {
-            printf("Error writing sorted sequence\n");
+            printf("Не удалось записать отсортированную последовательность в файл.\n");
             freeQueue(&queue);
             return 1;
         }
@@ -146,7 +144,7 @@ int main(int argc, char *argv[])
         {
             char answer[10];
 
-            printf("Repeat? (1 - yes, 0 - no): ");
+            printf("Повторить ввод? (1 — да, 0 — нет): ");
 
             if (fgets(answer, 10, stdin) != NULL &&
                 answer[0] == '1' && answer[1] == '\n')

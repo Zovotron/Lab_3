@@ -7,11 +7,11 @@
 
 void runBenchmark(void)
 {
-    int lengths[] = {1000, 5000, 10000, 20000, 30000, 50000};
+    int lengths[] = {1000, 2000, 3000, 4000, 5000, 10000};
 
     srand((unsigned int)time(NULL));
 
-    printf("Elements\tSelection Sort\tQuick Sort\n");
+    printf("Количество элементов\tСортировка выбором\tБыстрая сортировка\n");
 
     for (int i = 0; i < 6; i++)
     {
@@ -37,7 +37,7 @@ void runBenchmark(void)
 
         if (allocationError)
         {
-            printf("Memory allocation error\n");
+            printf("Ошибка выделения памяти.\n");
             freeQueue(&selectionQueue);
             freeQueue(&quickQueue);
             return;
