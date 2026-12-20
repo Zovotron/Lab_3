@@ -1,81 +1,88 @@
 #include "sort.h"
 #include "queue.h"
+#include <stddef.h>
 
-void selectionSort(struct Queue *queue)
+int selectionSort(struct Queue *queue)
 {
-    struct Queue result;
-    struct Queue temp;
+    struct Queue temp = {0};
+
+    int remaining = queueLength(queue);
     int value;
     int min;
-    int found;
+    int minFound;
+    int removed;
 
-    initQueue(&result);
-    initQueue(&temp);
-
-    while (!isEmpty(queue))
+    while (remaining > 0)
     {
-        pop(queue, &value);
-        push(&temp, value);
-    }
+        minFound = 0;
 
-    while (!isEmpty(&temp))
-    {
-        pop(&temp, &value);
-        min = value;
-
-        while (!isEmpty(&temp))
+        for (int i = 0; i < remaining; i++)
         {
-            pop(&temp, &value);
+            pop(queue, &value);
 
-            if (value < min)
+            if (!minFound || value < min)
             {
-                push(&result, min);
                 min = value;
+                minFound = 1;
+            }
+
+            push(queue, value);
+        }
+
+        removed = 0;
+
+        for (int i = 0; i < remaining; i++)
+        {
+            pop(queue, &value);
+
+            if (!removed && value == min)
+            {
+                push(&temp, value);
+                removed = 1;
             }
             else
             {
-                push(&result, value);
+                push(queue, value);
             }
         }
 
-        push(queue, min);
-
-        while (!isEmpty(&result))
-        {
-            pop(&result, &value);
-            push(&temp, value);
-        }
+        remaining--;
     }
+
+    while (temp.first != NULL)
+    {
+        pop(&temp, &value);
+        push(queue, value);
+    }
+
+    return 1;
 }
 
-void quickSort(struct Queue *queue)
+int quickSort(struct Queue *queue)
 {
-    struct Queue less;
-    struct Queue equal;
-    struct Queue greater;
+    struct Queue less = {0};
+    struct Queue equal = {0};
+    struct Queue greater = {0};
+
     int pivot;
     int value;
 
-    if (isEmpty(queue))
+    if (queue->first == NULL)
     {
-        return;
+        return 1;
     }
 
     pop(queue, &pivot);
 
-    if (isEmpty(queue))
+    if (queue->first == NULL)
     {
         push(queue, pivot);
-        return;
+        return 1;
     }
-
-    initQueue(&less);
-    initQueue(&equal);
-    initQueue(&greater);
 
     push(&equal, pivot);
 
-    while (!isEmpty(queue))
+    while (queue->first != NULL)
     {
         pop(queue, &value);
 
@@ -96,21 +103,23 @@ void quickSort(struct Queue *queue)
     quickSort(&less);
     quickSort(&greater);
 
-    while (!isEmpty(&less))
+    while (less.first != NULL)
     {
         pop(&less, &value);
         push(queue, value);
     }
 
-    while (!isEmpty(&equal))
+    while (equal.first != NULL)
     {
         pop(&equal, &value);
         push(queue, value);
     }
 
-    while (!isEmpty(&greater))
+    while (greater.first != NULL)
     {
         pop(&greater, &value);
         push(queue, value);
     }
+
+    return 1;
 }

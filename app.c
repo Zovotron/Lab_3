@@ -27,9 +27,13 @@ int readSequence(struct Queue *queue, char *line)
         long value = strtol(line, &end, 10);
 
         if (errno == ERANGE || value < INT_MIN || value > INT_MAX ||
-            end == line || (*end != '\0' && !isspace((unsigned char)*end)))
+            end == line || (*end != '\0' && !isspace(*end)))
         {
-            freeQueue(queue);
+            while (queue->first != NULL)
+            {
+                int discarded;
+                pop(queue, &discarded);
+            }
             return 0;
         }
 
@@ -37,7 +41,11 @@ int readSequence(struct Queue *queue, char *line)
 
         if (!push(queue, (int)value))
         {
-            freeQueue(queue);
+            while (queue->first != NULL)
+            {
+                int discarded;
+                pop(queue, &discarded);
+            }
             return -1;
         }
 
@@ -51,18 +59,15 @@ int sortQueue(struct Queue *queue, int choice)
 {
     if (choice == 1)
     {
-        selectionSort(queue);
-    }
-    else if (choice == 2)
-    {
-        quickSort(queue);
-    }
-    else
-    {
-        return 0;
+        return selectionSort(queue);
     }
 
-    return 1;
+    if (choice == 2)
+    {
+        return quickSort(queue);
+    }
+
+    return 0;
 }
 
 int checkLineLength(char *line)

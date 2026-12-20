@@ -10,12 +10,10 @@ int main(int argc, char *argv[])
 {
     setlocale(LC_ALL, ".UTF8");
 
-    struct Queue queue;
     char line[1001];
     char choiceLine[10];
     char *filename = NULL;
     int repeat = 0;
-    int choice;
 
     if (argc == 3 && strcmp(argv[1], "--file") == 0)
     {
@@ -29,7 +27,7 @@ int main(int argc, char *argv[])
 
     do
     {
-        initQueue(&queue);
+        struct Queue queue = {0};
 
         if (filename != NULL)
         {
@@ -66,19 +64,17 @@ int main(int argc, char *argv[])
             return 1;
         }
 
-        int result = readSequence(&queue, line);
+        int readResult = readSequence(&queue, line);
 
-        if (result == 0)
+        if (readResult == 0)
         {
             printf("Некорректная последовательность чисел.\n");
-            freeQueue(&queue);
             return 1;
         }
 
-        if (result == -1)
+        if (readResult == -1)
         {
             printf("Ошибка выделения памяти.\n");
-            freeQueue(&queue);
             return 1;
         }
 
@@ -86,7 +82,12 @@ int main(int argc, char *argv[])
 
         if (sequence == NULL)
         {
-            freeQueue(&queue);
+            printf("Ошибка формирования последовательности.\n");
+            while (queue.first != NULL)
+            {
+                int value;
+                pop(&queue, &value);
+            }
             return 1;
         }
 
@@ -96,7 +97,11 @@ int main(int argc, char *argv[])
         if (!writeSequenceToFile(&queue, "input.txt"))
         {
             printf("Не удалось записать исходную последовательность в файл.\n");
-            freeQueue(&queue);
+            while (queue.first != NULL)
+            {
+                int value;
+                pop(&queue, &value);
+            }
             return 1;
         }
 
@@ -108,7 +113,11 @@ int main(int argc, char *argv[])
         if (fgets(choiceLine, 10, stdin) == NULL)
         {
             printf("Ошибка ввода.\n");
-            freeQueue(&queue);
+            while (queue.first != NULL)
+            {
+                int value;
+                pop(&queue, &value);
+            }
             return 1;
         }
 
@@ -116,29 +125,46 @@ int main(int argc, char *argv[])
             (choiceLine[1] != '\n' && choiceLine[1] != '\0'))
         {
             printf("Неверный выбор.\n");
-            freeQueue(&queue);
+            while (queue.first != NULL)
+            {
+                int value;
+                pop(&queue, &value);
+            }
             return 1;
         }
 
-        choice = choiceLine[0] - '0';
+        int choice = choiceLine[0] - '0';
 
         if (!sortQueue(&queue, choice))
         {
             printf("Ошибка сортировки.\n");
-            freeQueue(&queue);
+            while (queue.first != NULL)
+            {
+                int value;
+                pop(&queue, &value);
+            }
             return 1;
         }
 
-        printf("\nОтсортированная последовательность: %s\n", sequence);
+        printf("\nОтсортированная последовательность: ");
         printQueue(&queue);
+
         if (!writeSequenceToFile(&queue, "sorted.txt"))
         {
             printf("Не удалось записать отсортированную последовательность в файл.\n");
-            freeQueue(&queue);
+            while (queue.first != NULL)
+            {
+                int value;
+                pop(&queue, &value);
+            }
             return 1;
         }
 
-        freeQueue(&queue);
+        while (queue.first != NULL)
+        {
+            int value;
+            pop(&queue, &value);
+        }
 
         if (filename == NULL)
         {

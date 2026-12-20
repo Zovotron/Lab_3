@@ -1,21 +1,10 @@
 #include "queue.h"
 #include <stdlib.h>
-
-void initQueue(struct Queue *queue)
-{
-    queue->first = NULL;
-    queue->last = NULL;
-}
-
-int isEmpty(struct Queue *queue)
-{
-    return queue->first == NULL;
-}
+#include <limits.h>
 
 int push(struct Queue *queue, int value)
 {
-    struct Elem *elem = malloc(sizeof(struct Elem));
-
+    struct Elem *elem = (struct Elem *)malloc(sizeof(struct Elem));
     if (elem == NULL)
     {
         return 0;
@@ -24,7 +13,7 @@ int push(struct Queue *queue, int value)
     elem->data = value;
     elem->next = NULL;
 
-    if (isEmpty(queue))
+    if (queue->first == NULL)
     {
         queue->first = elem;
     }
@@ -40,7 +29,7 @@ int push(struct Queue *queue, int value)
 
 int pop(struct Queue *queue, int *value)
 {
-    if (isEmpty(queue))
+    if (queue->first == NULL)
     {
         return 0;
     }
@@ -50,22 +39,31 @@ int pop(struct Queue *queue, int *value)
     *value = temp->data;
     queue->first = temp->next;
 
-    free(temp);
-
-    if (isEmpty(queue))
+    if (queue->first == NULL)
     {
         queue->last = NULL;
     }
 
+    free(temp);
+
     return 1;
 }
 
-void freeQueue(struct Queue *queue)
+int queueLength(struct Queue *queue)
 {
-    int value;
+    int count = 0;
+    struct Elem *current = queue->first;
 
-    while (!isEmpty(queue))
+    while (current != NULL)
     {
-        pop(queue, &value);
+        if (count == INT_MAX)
+        {
+            return -1;
+        }
+
+        count++;
+        current = current->next;
     }
+
+    return count;
 }

@@ -15,20 +15,21 @@ void runBenchmark(void)
 
     for (int i = 0; i < 6; i++)
     {
-        struct Queue selectionQueue;
-        struct Queue quickQueue;
-
-        initQueue(&selectionQueue);
-        initQueue(&quickQueue);
-
+        struct Queue selectionQueue = {0};
+        struct Queue quickQueue = {0};
         int allocationError = 0;
 
         for (int j = 0; j < lengths[i]; j++)
         {
             int value = rand() % 10000;
 
-            if (!push(&selectionQueue, value) ||
-                !push(&quickQueue, value))
+            if (!push(&selectionQueue, value))
+            {
+                allocationError = 1;
+                break;
+            }
+
+            if (!push(&quickQueue, value))
             {
                 allocationError = 1;
                 break;
@@ -38,29 +39,79 @@ void runBenchmark(void)
         if (allocationError)
         {
             printf("Ошибка выделения памяти.\n");
-            freeQueue(&selectionQueue);
-            freeQueue(&quickQueue);
+
+            while (selectionQueue.first != NULL)
+            {
+                int value;
+                pop(&selectionQueue, &value);
+            }
+
+            while (quickQueue.first != NULL)
+            {
+                int value;
+                pop(&quickQueue, &value);
+            }
+
             return;
         }
 
         clock_t start = clock();
-        selectionSort(&selectionQueue);
+        int selectionResult = selectionSort(&selectionQueue);
         clock_t end = clock();
 
-        double selectionTime =
-            (double)(end - start) / CLOCKS_PER_SEC;
+        double selectionTime = (double)(end - start) / CLOCKS_PER_SEC;
+
+        if (!selectionResult)
+        {
+            printf("Ошибка сортировки выбором.\n");
+            while (selectionQueue.first != NULL)
+            {
+                int value;
+                pop(&selectionQueue, &value);
+            }
+            while (quickQueue.first != NULL)
+            {
+                int value;
+                pop(&quickQueue, &value);
+            }
+            return;
+        }
 
         start = clock();
-        quickSort(&quickQueue);
+        int quickResult = quickSort(&quickQueue);
         end = clock();
 
-        double quickTime =
-            (double)(end - start) / CLOCKS_PER_SEC;
+        double quickTime = (double)(end - start) / CLOCKS_PER_SEC;
+
+        if (!quickResult)
+        {
+            printf("Ошибка быстрой сортировки.\n");
+            while (selectionQueue.first != NULL)
+            {
+                int value;
+                pop(&selectionQueue, &value);
+            }
+            while (quickQueue.first != NULL)
+            {
+                int value;
+                pop(&quickQueue, &value);
+            }
+            return;
+        }
 
         printf("%d\t\t%.6f\t\t%.6f\n",
                lengths[i], selectionTime, quickTime);
 
-        freeQueue(&selectionQueue);
-        freeQueue(&quickQueue);
+        while (selectionQueue.first != NULL)
+        {
+            int value;
+            pop(&selectionQueue, &value);
+        }
+
+        while (quickQueue.first != NULL)
+        {
+            int value;
+            pop(&quickQueue, &value);
+        }
     }
 }
