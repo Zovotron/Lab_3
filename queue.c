@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <limits.h>
 
-int push(struct Queue *queue, int value)
+void push(struct Queue *queue, int value)
 {
     struct Elem *elem = (struct Elem *)malloc(sizeof(struct Elem));
     if (elem == NULL)
@@ -27,7 +27,7 @@ int push(struct Queue *queue, int value)
     return 1;
 }
 
-int pop(struct Queue *queue, int *value)
+void pop(struct Queue *queue, int *value)
 {
     if (queue->first == NULL)
     {
@@ -47,23 +47,4 @@ int pop(struct Queue *queue, int *value)
     free(temp);
 
     return 1;
-}
-
-int queueLength(struct Queue *queue)
-{
-    int count = 0;
-    struct Elem *current = queue->first;
-
-    while (current != NULL)
-    {
-        if (count == INT_MAX)
-        {
-            return -1;
-        }
-
-        count++;
-        current = current->next;
-    }
-
-    return count;
 }
