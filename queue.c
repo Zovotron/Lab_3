@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <limits.h>
 
-void push(struct Queue *queue, int value)
+int push(struct Queue *queue, int value)
 {
     struct Elem *elem = (struct Elem *)malloc(sizeof(struct Elem));
     if (elem == NULL)
@@ -27,7 +27,7 @@ void push(struct Queue *queue, int value)
     return 1;
 }
 
-void pop(struct Queue *queue, int *value)
+int pop(struct Queue *queue, int *value)
 {
     if (queue->first == NULL)
     {

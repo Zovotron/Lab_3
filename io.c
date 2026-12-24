@@ -113,14 +113,13 @@ int writeSequenceToFile(struct Queue *queue, char *filename)
     return 1;
 }
 
-void printQueue(struct Queue *queue)
+int printQueue(struct Queue *queue)
 {
     char *sequence = queueToString(queue);
 
     if (sequence == NULL)
     {
-        printf("Ошибка выделения памяти.\n");
-        return;
+        return 0;
     }
 
     printf("%s\n", sequence);

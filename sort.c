@@ -2,124 +2,83 @@
 #include "queue.h"
 #include <stddef.h>
 
-int selectionSort(struct Queue *queue)
+void selectionSort(struct Queue *queue)
 {
+    struct Queue sorted = {0};
     struct Queue temp = {0};
+    int minVal, curr;
 
-    int remaining = queueLength(queue);
-    int value;
-    int min;
-    int minFound;
-    int removed;
-
-    while (remaining > 0)
+    while (pop(queue, &minVal))
     {
-        minFound = 0;
-
-        for (int i = 0; i < remaining; i++)
+        while (pop(queue, &curr))
         {
-            pop(queue, &value);
-
-            if (!minFound || value < min)
+            if (curr < minVal)
             {
-                min = value;
-                minFound = 1;
-            }
-
-            push(queue, value);
-        }
-
-        removed = 0;
-
-        for (int i = 0; i < remaining; i++)
-        {
-            pop(queue, &value);
-
-            if (!removed && value == min)
-            {
-                push(&temp, value);
-                removed = 1;
+                push(&temp, minVal);
+                minVal = curr;
             }
             else
             {
-                push(queue, value);
+                push(&temp, curr);
             }
         }
+        push(&sorted, minVal);
 
-        remaining--;
+        while (pop(&temp, &curr))
+        {
+            push(queue, curr);
+        }
     }
-
-    while (temp.first != NULL)
+    while (pop(&sorted, &curr))
     {
-        pop(&temp, &value);
-        push(queue, value);
+        push(queue, curr);
     }
-
-    return 1;
 }
 
-int quickSort(struct Queue *queue)
+void quickSort(struct Queue *queue)
 {
-    struct Queue less = {0};
-    struct Queue equal = {0};
-    struct Queue greater = {0};
-
-    int pivot;
-    int value;
-
-    if (queue->first == NULL)
+    if (queue->first == NULL || queue->first == queue->last)
     {
-        return 1;
+        return;
     }
 
+    struct Queue less = {NULL, NULL};
+    struct Queue equal = {NULL, NULL};
+    struct Queue greater = {NULL, NULL};
+
+    int pivot, curr;
     pop(queue, &pivot);
-
-    if (queue->first == NULL)
-    {
-        push(queue, pivot);
-        return 1;
-    }
-
     push(&equal, pivot);
 
-    while (queue->first != NULL)
+    while (pop(queue, &curr))
     {
-        pop(queue, &value);
-
-        if (value < pivot)
+        if (curr < pivot)
         {
-            push(&less, value);
+            push(&less, curr);
         }
-        else if (value > pivot)
+        else if (curr > pivot)
         {
-            push(&greater, value);
+            push(&greater, curr);
         }
         else
         {
-            push(&equal, value);
+            push(&equal, curr);
         }
     }
 
     quickSort(&less);
     quickSort(&greater);
 
-    while (less.first != NULL)
+    while (pop(&less, &curr))
     {
-        pop(&less, &value);
-        push(queue, value);
+        push(queue, curr);
     }
-
-    while (equal.first != NULL)
+    while (pop(&equal, &curr))
     {
-        pop(&equal, &value);
-        push(queue, value);
+        push(queue, curr);
     }
-
-    while (greater.first != NULL)
+    while (pop(&greater, &curr))
     {
-        pop(&greater, &value);
-        push(queue, value);
+        push(queue, curr);
     }
-
-    return 1;
 }

@@ -1,4 +1,4 @@
 struct Queue;
 
-int selectionSort(struct Queue *queue);
-int quickSort(struct Queue *queue);
+void selectionSort(struct Queue *queue);
+void quickSort(struct Queue *queue);

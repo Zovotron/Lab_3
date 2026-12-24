@@ -11,5 +11,4 @@ struct Queue
 };
 
 int push(struct Queue *queue, int value);
-int pop(struct Queue *queue, int *value);
-int queueLength(struct Queue *queue);
+int pop(struct Queue *queue, int *value);ыы
