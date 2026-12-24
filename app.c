@@ -24,7 +24,7 @@ int readSequence(struct Queue *queue, char *line)
 
         char *end;
         errno = 0;
-        long value = strtol(line, &end, 10);
+        int value = strtol(line, &end, 10);
 
         if (errno == ERANGE || value < INT_MIN || value > INT_MAX ||
             end == line || (*end != '\0' && !isspace(*end)))
@@ -59,12 +59,14 @@ int sortQueue(struct Queue *queue, int choice)
 {
     if (choice == 1)
     {
-        return selectionSort(queue);
+        selectionSort(queue);
+        return 1;
     }
 
     if (choice == 2)
     {
-        return quickSort(queue);
+        quickSort(queue);
+        return 1;
     }
 
     return 0;

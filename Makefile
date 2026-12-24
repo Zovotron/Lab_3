@@ -1,9 +1,9 @@
 .PHONY: all benchmark
 
-all: program.exe benchmark.exe
+all: program.exe bench.exe
 
 benchmark: bench.exe
-	./bench
+	./bench.exe
 
 program.exe: main.o app.o io.o queue.o sort.o
 	gcc main.o app.o io.o queue.o sort.o -o program.exe

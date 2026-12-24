@@ -8,9 +8,20 @@ char *queueToString(struct Queue *queue)
 {
     struct Queue temp = {0};
     int value;
-    int count = queueLength(queue);
+    int count = 0;
 
-    if (count < 0 || count > (INT_MAX - 1) / 12)
+    struct Elem *curr = queue->first;
+    while (curr != NULL)
+    {
+        if (count == INT_MAX)
+        {
+            return NULL;
+        }
+        count++;
+        curr = curr->next;
+    }
+
+    if (count > (INT_MAX - 1) / 12)
     {
         return NULL;
     }
@@ -124,4 +135,6 @@ int printQueue(struct Queue *queue)
 
     printf("%s\n", sequence);
     free(sequence);
+
+    return 1;
 }
